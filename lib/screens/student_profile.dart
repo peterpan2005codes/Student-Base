@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'edit_student.dart';
 import 'student_analyse.dart';
 
@@ -13,7 +13,7 @@ class StudentProfileScreen extends StatelessWidget {
   final String createdAt;
   final String heroTag;
   final String avatarCharacter;
-  final Map<String, dynamic> marks;
+  final Map<String, int> marks;
 
   const StudentProfileScreen({
     required this.name,
@@ -26,7 +26,7 @@ class StudentProfileScreen extends StatelessWidget {
     required this.createdAt,
     required this.heroTag,
     required this.avatarCharacter,
-    this.marks = const {},
+    required this.marks,
     super.key,
   });
 
@@ -120,7 +120,6 @@ class StudentProfileScreen extends StatelessWidget {
                         email: email,
                         phone: phone,
                         heroTag: heroTag,
-                        marks: marks,
                       ),
                     ),
                   );
@@ -156,96 +155,89 @@ class StudentProfileScreen extends StatelessWidget {
                     informationTile(Icons.cake_outlined, "Date of Birth", dob),
                     informationTile(Icons.email_outlined, "Email", email),
                     informationTile(Icons.phone_outlined, "Phone", phone),
-                    const SizedBox(height: 12),
-                    _marksSummary(),
-                    const SizedBox(height: 18),
-                    SizedBox(
+
+                    const SizedBox(height: 25),
+
+                    // STUDENT ANALYTICS BUTTON
+                    Container(
                       width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => StudentAnalyseScreen(
-                                studentName: name,
-                                studentId: studentId,
-                                marks: marks,
-                              ),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.analytics_outlined),
-                        label: const Text(
-                          'View Student Analytics and Statistics',
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [
+                            Color(0xFF0B3017),
+                            Color(0xFF164B24),
+                            Color(0xFF0B3017),
+                          ],
                         ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: Colors.green, width: 1.5),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.green.withAlpha(35),
+                            blurRadius: 15,
+                            offset: const Offset(0, 5),
+                          ),
+                        ],
+                      ),
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(18),
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => StudentAnalyseScreen(
+                                  name: name,
+                                  studentId: studentId,
+                                  department: department,
+                                  year: year,
+                                  marks: marks,
+                                ),
+                              ),
+                            );
+                          },
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 19,
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.analytics_outlined,
+                                  color: Colors.white,
+                                  size: 30,
+                                ),
+                                SizedBox(width: 13),
+                                Expanded(
+                                  child: Text(
+                                    'View Student Analytics and Statistics',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.arrow_forward_ios,
+                                  color: Colors.green,
+                                  size: 18,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
+
+                    const SizedBox(height: 20),
                   ],
                 ),
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _marksSummary() {
-    final subjects = [
-      'subject1',
-      'subject2',
-      'subject3',
-      'subject4',
-      'subject5',
-    ];
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: appGradient,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.green.shade700),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Subject Marks',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 12),
-          for (final subject in subjects)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 5),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    subject.toUpperCase(),
-                    style: const TextStyle(color: Colors.white70),
-                  ),
-                  Text(
-                    '${marks[subject] ?? 'Not entered'} / 100',
-                    style: const TextStyle(
-                      color: Colors.green,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
       ),
     );
   }
@@ -320,7 +312,6 @@ class StudentProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
   final String createdAt;
   final String heroTag;
   final String avatarCharacter;
-  final Map<String, dynamic> marks;
   final LinearGradient gradient;
   final double topInset;
   final VoidCallback onBack;
@@ -331,7 +322,6 @@ class StudentProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.createdAt,
     required this.heroTag,
     required this.avatarCharacter,
-    this.marks = const {},
     required this.gradient,
     required this.topInset,
     required this.onBack,

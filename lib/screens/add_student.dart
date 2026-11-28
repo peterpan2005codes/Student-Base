@@ -1,8 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../model/student_model.dart';
 import '../service/storage_service.dart';
-import '../widgets/marks_dialog.dart';
 
 class AddStudentScreen extends StatefulWidget {
   const AddStudentScreen({super.key});
@@ -19,6 +18,16 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
   final TextEditingController _phoneController = TextEditingController();
   final StorageService _storageService = StorageService();
 
+  final Map<String, TextEditingController> _marksControllers = {
+    'Subject 1': TextEditingController(),
+    'Subject 2': TextEditingController(),
+    'Subject 3': TextEditingController(),
+    'Subject 4': TextEditingController(),
+    'Subject 5': TextEditingController(),
+  };
+
+  Map<String, int> _subjectMarks = {};
+
   final List<String> departments = [
     "Computer Science",
     "Information Technology",
@@ -31,43 +40,6 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
   String? selectedDepartment;
   final List<String> years = ['1st year', '2nd year', '3rd year', '4th year'];
   String? selectedYear;
-  Map<String, int> _marks = {};
-  bool _marksEntered = false;
-
-  Future<void> _openMarksDialog() async {
-    final result = await showMarksDialog(context, initialMarks: _marks);
-    if (result != null && mounted) {
-      setState(() {
-        _marks = result;
-        _marksEntered = true;
-      });
-    }
-  }
-
-  Widget _marksButton() {
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton.icon(
-        onPressed: _openMarksDialog,
-        icon: Icon(
-          _marksEntered ? Icons.check_circle_outline : Icons.edit_note,
-          color: Colors.green,
-        ),
-        label: Text(
-          _marksEntered ? 'Marks added — Edit marks' : 'Add student marks',
-          style: const TextStyle(color: Colors.white),
-        ),
-        style: OutlinedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          side: const BorderSide(color: Colors.green),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      ),
-    );
-  }
-
   final LinearGradient appGradient = LinearGradient(
     colors: <Color>[
       Color(0xFF050505),
@@ -121,6 +93,114 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Future<void> showMarksDialog() async {
+    final formKey = GlobalKey<FormState>();
+
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFF080B08),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+            side: const BorderSide(color: Colors.green, width: 1.5),
+          ),
+          title: const Text(
+            'Student Subject Marks',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          ),
+          content: SingleChildScrollView(
+            child: Form(
+              key: formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: _marksControllers.entries.map((entry) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 15),
+                    child: TextFormField(
+                      controller: entry.value,
+                      keyboardType: TextInputType.number,
+                      style: const TextStyle(color: Colors.white),
+                      cursorColor: Colors.green,
+                      decoration: InputDecoration(
+                        labelText: entry.key,
+                        hintText: 'Enter marks (0 - 100)',
+                        labelStyle: const TextStyle(color: Colors.green),
+                        hintStyle: const TextStyle(color: Colors.white38),
+                        prefixIcon: const Icon(
+                          Icons.menu_book_outlined,
+                          color: Colors.green,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Colors.white54),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(
+                            color: Colors.green,
+                            width: 1.5,
+                          ),
+                        ),
+                      ),
+                      validator: (value) {
+                        final mark = int.tryParse(value?.trim() ?? '');
+
+                        if (mark == null) {
+                          return 'Please enter valid marks';
+                        }
+
+                        if (mark < 0 || mark > 100) {
+                          return 'Marks must be between 0 and 100';
+                        }
+
+                        return null;
+                      },
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+              },
+              child: const Text(
+                'Cancel',
+                style: TextStyle(color: Colors.white70),
+              ),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.green,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              onPressed: () {
+                if (formKey.currentState!.validate()) {
+                  setState(() {
+                    _subjectMarks = {
+                      for (final entry in _marksControllers.entries)
+                        entry.key: int.parse(entry.value.text.trim()),
+                    };
+                  });
+
+                  Navigator.pop(dialogContext);
+                }
+              },
+              child: const Text('Save Marks'),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -273,12 +353,8 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         _emailController.text.isEmpty ||
         _phoneController.text.isEmpty ||
         selectedDepartment == null ||
-        selectedYear == null ||
-        !_marksEntered) {
-      showMessageBar(
-        'Please complete student details and enter all five subject marks',
-        Colors.red,
-      );
+        selectedYear == null) {
+      showMessageBar('Please fill all field', Colors.red);
       return;
     }
     if (!_emailController.text.contains('@')) {
@@ -293,6 +369,10 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
       showMessageBar('ID should be atleast 5 digits', Colors.red);
       return;
     }
+    if (_subjectMarks.length != 5) {
+      showMessageBar('Please enter marks for all five subjects', Colors.red);
+      return;
+    }
     final student = Student(
       name: _nameController.text.trim(),
       department: selectedDepartment ?? '',
@@ -301,7 +381,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
       dob: _dobController.text.trim(),
       email: _emailController.text.trim(),
       phone: _phoneController.text.trim(),
-      marks: _marks,
+      marks: _subjectMarks,
     );
     try {
       await _storageService.addStudent(student);
@@ -327,6 +407,9 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
     _dobController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
+    for (final controller in _marksControllers.values) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
@@ -412,8 +495,50 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
               ),
-              const SizedBox(height: 20.0),
-              _marksButton(),
+
+              const SizedBox(height: 25),
+
+              // SUBJECT MARKS BUTTON
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF102014), Color(0xFF16261A)],
+                  ),
+                  borderRadius: BorderRadius.circular(15),
+                  border: Border.all(color: Colors.green, width: 1.2),
+                ),
+                child: ElevatedButton.icon(
+                  onPressed: showMarksDialog,
+                  icon: const Icon(Icons.edit_note, color: Colors.green),
+                  label: Text(
+                    _subjectMarks.isEmpty
+                        ? 'Add Subject Marks'
+                        : 'Update Subject Marks (${_subjectMarks.length}/5)',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
+                    padding: const EdgeInsets.symmetric(vertical: 17),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 15),
+
+              if (_subjectMarks.isNotEmpty)
+                Text(
+                  'Subject marks added successfully',
+                  style: const TextStyle(
+                    color: Colors.green,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+
               const SizedBox(height: 35.0),
             ],
           ),
