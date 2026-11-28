@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../service/auth_service.dart';
@@ -18,6 +19,42 @@ class _AccountScreenState extends State<AccountScreen> {
   final PageController _dialogSlidingController = PageController();
   Color deleteButtonColor = Colors.grey;
   bool isAccountDeleted = false;
+  bool isSigningOut = false;
+
+  Future<Map<String, dynamic>> loadProfile() async {
+    final user = _authService.currentUser;
+    if (user == null) return {};
+
+    final snapshot = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .get();
+
+    return snapshot.data() ?? {};
+  }
+
+  Future<void> signOut() async {
+    if (isSigningOut) return;
+    setState(() => isSigningOut = true);
+
+    try {
+      await _authService.logout();
+      if (mounted) {
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      }
+    } on FirebaseAuthException catch (e) {
+      if (mounted) {
+        showMessageBar(e.message ?? 'Unable to sign out.', Colors.red);
+      }
+    } catch (e) {
+      if (mounted) {
+        showMessageBar('Something went wrong while signing out.', Colors.red);
+      }
+    } finally {
+      if (mounted) setState(() => isSigningOut = false);
+    }
+  }
+
   final LinearGradient appGradient = LinearGradient(
     colors: <Color>[
       Color(0xFF050505),
@@ -391,6 +428,21 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
               const Divider(color: Colors.white30),
               const SizedBox(height: 20.0),
+              FutureBuilder<Map<String, dynamic>>(
+                future: loadProfile(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Padding(
+                      padding: EdgeInsets.all(20.0),
+                      child: Center(
+                        child: CircularProgressIndicator(color: Colors.green),
+                      ),
+                    );
+                  }
+                  return accountDetailsCard(snapshot.data ?? {});
+                },
+              ),
+              const SizedBox(height: 20.0),
               Align(
                 alignment: Alignment.center,
                 child: ElevatedButton(
@@ -425,9 +477,112 @@ class _AccountScreenState extends State<AccountScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: 15.0),
+              Align(
+                alignment: Alignment.center,
+                child: OutlinedButton.icon(
+                  onPressed: isSigningOut ? null : signOut,
+                  icon: const Icon(Icons.logout_rounded, color: Colors.white),
+                  label: const Text(
+                    'Sign Out',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: Colors.green),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 30.0,
+                      vertical: 14.0,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(50.0),
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget accountDetailsCard(Map<String, dynamic> profile) {
+    String value(dynamic data, String? fallback) {
+      final text = data?.toString().trim() ?? '';
+      if (text.isNotEmpty) return text;
+      if (fallback != null && fallback.trim().isNotEmpty) {
+        return fallback.trim();
+      }
+      return 'Not provided';
+    }
+
+    final user = _authService.currentUser;
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(horizontal: 12.0),
+      padding: const EdgeInsets.all(18.0),
+      decoration: BoxDecoration(
+        color: const Color(0xFF16261A),
+        borderRadius: BorderRadius.circular(20.0),
+        border: Border.all(color: Colors.green.withAlpha(130)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.person_outline, color: Colors.green, size: 22),
+              SizedBox(width: 10),
+              Text(
+                'Personal Information',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          accountDetailRow(
+            'Full Name',
+            value(profile['name'], user?.displayName),
+          ),
+          accountDetailRow(
+            'Email Address',
+            value(profile['email'], user?.email),
+          ),
+          accountDetailRow('Account Role', value(profile['role'], 'student')),
+          accountDetailRow('User ID', user?.uid ?? 'Not available'),
+        ],
+      ),
+    );
+  }
+
+  Widget accountDetailRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(color: Colors.white60, fontSize: 12),
+          ),
+          const SizedBox(height: 6),
+          SelectableText(
+            value,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }
