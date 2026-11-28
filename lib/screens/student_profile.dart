@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'edit_student.dart';
+import 'student_analyse.dart';
 
 class StudentProfileScreen extends StatelessWidget {
   final String name;
@@ -12,6 +13,7 @@ class StudentProfileScreen extends StatelessWidget {
   final String createdAt;
   final String heroTag;
   final String avatarCharacter;
+  final Map<String, dynamic> marks;
 
   const StudentProfileScreen({
     required this.name,
@@ -24,6 +26,7 @@ class StudentProfileScreen extends StatelessWidget {
     required this.createdAt,
     required this.heroTag,
     required this.avatarCharacter,
+    this.marks = const {},
     super.key,
   });
 
@@ -117,6 +120,7 @@ class StudentProfileScreen extends StatelessWidget {
                         email: email,
                         phone: phone,
                         heroTag: heroTag,
+                        marks: marks,
                       ),
                     ),
                   );
@@ -152,12 +156,96 @@ class StudentProfileScreen extends StatelessWidget {
                     informationTile(Icons.cake_outlined, "Date of Birth", dob),
                     informationTile(Icons.email_outlined, "Email", email),
                     informationTile(Icons.phone_outlined, "Phone", phone),
+                    const SizedBox(height: 12),
+                    _marksSummary(),
+                    const SizedBox(height: 18),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => StudentAnalyseScreen(
+                                studentName: name,
+                                studentId: studentId,
+                                marks: marks,
+                              ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.analytics_outlined),
+                        label: const Text(
+                          'View Student Analytics and Statistics',
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _marksSummary() {
+    final subjects = [
+      'subject1',
+      'subject2',
+      'subject3',
+      'subject4',
+      'subject5',
+    ];
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: appGradient,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.green.shade700),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Subject Marks',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 12),
+          for (final subject in subjects)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    subject.toUpperCase(),
+                    style: const TextStyle(color: Colors.white70),
+                  ),
+                  Text(
+                    '${marks[subject] ?? 'Not entered'} / 100',
+                    style: const TextStyle(
+                      color: Colors.green,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -232,6 +320,7 @@ class StudentProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
   final String createdAt;
   final String heroTag;
   final String avatarCharacter;
+  final Map<String, dynamic> marks;
   final LinearGradient gradient;
   final double topInset;
   final VoidCallback onBack;
@@ -242,6 +331,7 @@ class StudentProfileHeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.createdAt,
     required this.heroTag,
     required this.avatarCharacter,
+    this.marks = const {},
     required this.gradient,
     required this.topInset,
     required this.onBack,

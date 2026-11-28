@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../service/storage_service.dart';
+import '../widgets/marks_dialog.dart';
 
 /// Edit form for a student stored under:
 /// users/{currentUserUid}/students/{studentId}
@@ -15,6 +16,7 @@ class EditStudentScreen extends StatefulWidget {
   final String email;
   final String phone;
   final String heroTag;
+  final Map<String, dynamic> marks;
 
   const EditStudentScreen({
     super.key,
@@ -26,6 +28,7 @@ class EditStudentScreen extends StatefulWidget {
     required this.email,
     required this.phone,
     required this.heroTag,
+    this.marks = const {},
   });
 
   @override
@@ -61,6 +64,12 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
   late String? _selectedDepartment;
   late String? _selectedYear;
   bool _isSaving = false;
+  late Map<String, int> _marks;
+
+  Future<void> _editMarks() async {
+    final result = await showMarksDialog(context, initialMarks: _marks);
+    if (result != null && mounted) setState(() => _marks = result);
+  }
 
   static const LinearGradient _appGradient = LinearGradient(
     colors: [
@@ -87,6 +96,10 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
     // Retain existing values even if they are not in the current dropdown list.
     _selectedDepartment = widget.department;
     _selectedYear = widget.year;
+    _marks = {
+      for (final key in studentSubjects)
+        key: int.tryParse(widget.marks[key]?.toString() ?? '') ?? 0,
+    };
   }
 
   @override
@@ -352,6 +365,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
         'dob': _dobController.text.trim(),
         'email': _emailController.text.trim(),
         'phone': _phoneController.text.trim(),
+        'marks': _marks,
         // Do not update studentId or createdAt. studentId is the document
         // key, and createdAt records when the student was first added.
       });
@@ -485,6 +499,22 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
                   controller: _phoneController,
                   keyboardType: TextInputType.phone,
                   validator: _validatePhone,
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: _isSaving ? null : _editMarks,
+                    icon: const Icon(Icons.edit_note, color: Colors.green),
+                    label: const Text(
+                      'Edit subject marks',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      side: const BorderSide(color: Colors.green),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 30),
               ],

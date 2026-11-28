@@ -1,7 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../model/student_model.dart';
 import '../service/storage_service.dart';
+import '../widgets/marks_dialog.dart';
 
 class AddStudentScreen extends StatefulWidget {
   const AddStudentScreen({super.key});
@@ -30,6 +31,43 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
   String? selectedDepartment;
   final List<String> years = ['1st year', '2nd year', '3rd year', '4th year'];
   String? selectedYear;
+  Map<String, int> _marks = {};
+  bool _marksEntered = false;
+
+  Future<void> _openMarksDialog() async {
+    final result = await showMarksDialog(context, initialMarks: _marks);
+    if (result != null && mounted) {
+      setState(() {
+        _marks = result;
+        _marksEntered = true;
+      });
+    }
+  }
+
+  Widget _marksButton() {
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        onPressed: _openMarksDialog,
+        icon: Icon(
+          _marksEntered ? Icons.check_circle_outline : Icons.edit_note,
+          color: Colors.green,
+        ),
+        label: Text(
+          _marksEntered ? 'Marks added — Edit marks' : 'Add student marks',
+          style: const TextStyle(color: Colors.white),
+        ),
+        style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          side: const BorderSide(color: Colors.green),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+    );
+  }
+
   final LinearGradient appGradient = LinearGradient(
     colors: <Color>[
       Color(0xFF050505),
@@ -235,8 +273,12 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         _emailController.text.isEmpty ||
         _phoneController.text.isEmpty ||
         selectedDepartment == null ||
-        selectedYear == null) {
-      showMessageBar('Please fill all field', Colors.red);
+        selectedYear == null ||
+        !_marksEntered) {
+      showMessageBar(
+        'Please complete student details and enter all five subject marks',
+        Colors.red,
+      );
       return;
     }
     if (!_emailController.text.contains('@')) {
@@ -259,6 +301,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
       dob: _dobController.text.trim(),
       email: _emailController.text.trim(),
       phone: _phoneController.text.trim(),
+      marks: _marks,
     );
     try {
       await _storageService.addStudent(student);
@@ -369,6 +412,8 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
               ),
+              const SizedBox(height: 20.0),
+              _marksButton(),
               const SizedBox(height: 35.0),
             ],
           ),

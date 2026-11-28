@@ -8,6 +8,7 @@ class Student {
   final String dob;
   final String email;
   final String phone;
+  final Map<String, int> marks;
 
   Student({
     required this.name,
@@ -17,6 +18,7 @@ class Student {
     required this.dob,
     required this.email,
     required this.phone,
+    this.marks = const {},
   });
 
   Map<String, dynamic> toMap() {
@@ -28,6 +30,7 @@ class Student {
       'dob': dob,
       'email': email,
       'phone': phone,
+      'marks': marks,
       'createdAt': FieldValue.serverTimestamp(),
     };
   }
