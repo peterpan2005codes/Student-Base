@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'edit_student.dart';
 import 'student_analyse.dart';
 
