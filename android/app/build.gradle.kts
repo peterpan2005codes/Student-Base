@@ -7,6 +7,10 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+dependencies {
+    implementation("com.airbnb.android:lottie:6.7.1")
+}
+
 android {
     namespace = "com.example.student_base"
     compileSdk = flutter.compileSdkVersion
