@@ -1,4 +1,4 @@
-package com.example.app
+package com.example.student_base
 
 import android.app.Activity
 import android.animation.AnimatorSet
