@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -65,8 +64,8 @@ class _DashBoardState extends State<Students> {
     if (rawMarks is! Map || rawMarks.isEmpty) return 0;
 
     final marks = rawMarks.values
-        .where((value) => value is num)
-        .map((value) => (value as num).toDouble())
+        .whereType()
+        .map((value) => (value).toDouble())
         .toList();
 
     if (marks.isEmpty) return 0;
@@ -92,7 +91,8 @@ class _DashBoardState extends State<Students> {
                 : (data['createdAt'] ?? '').toString(),
             marks: Map<String, int>.from(
               (data['marks'] as Map?)?.map(
-                    (key, value) => MapEntry(key.toString(), (value as num).toInt()),
+                    (key, value) =>
+                        MapEntry(key.toString(), (value as num).toInt()),
                   ) ??
                   <String, int>{},
             ),
@@ -169,10 +169,7 @@ class _DashBoardState extends State<Students> {
       onDismissed: (_) async {
         try {
           await _storageService.deleteStudent(studentId);
-          showMessageBar(
-            'Student [$name] has been deleted',
-            Colors.green,
-          );
+          showMessageBar('Student [$name] has been deleted', Colors.green);
         } on FirebaseException catch (e) {
           debugPrint('Code: ${e.code}');
           debugPrint('Message: ${e.message}');
@@ -196,10 +193,7 @@ class _DashBoardState extends State<Students> {
             SizedBox(width: 8),
             Text(
               'Delete student',
-              style: TextStyle(
-                color: Colors.red,
-                fontWeight: FontWeight.w600,
-              ),
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600),
             ),
           ],
         ),
@@ -310,8 +304,7 @@ class _DashBoardState extends State<Students> {
   ) {
     final departmentStudents = allStudents.where((student) {
       final value = _studentData(student)['department'];
-      return value?.toString().trim().toLowerCase() ==
-          department.toLowerCase();
+      return value?.toString().trim().toLowerCase() == department.toLowerCase();
     }).toList();
 
     if (departmentStudents.isEmpty) {
@@ -358,13 +351,15 @@ class _DashBoardState extends State<Students> {
   }
 
   Widget _buildDrawer(List<QueryDocumentSnapshot> students) {
-    final highScorers = students
-        .where((student) => _percentageOf(_studentData(student)) > 80)
-        .toList()
-      ..sort(
-        (a, b) => _percentageOf(_studentData(b))
-            .compareTo(_percentageOf(_studentData(a))),
-      );
+    final highScorers =
+        students
+            .where((student) => _percentageOf(_studentData(student)) > 80)
+            .toList()
+          ..sort(
+            (a, b) => _percentageOf(
+              _studentData(b),
+            ).compareTo(_percentageOf(_studentData(a))),
+          );
 
     return Drawer(
       backgroundColor: const Color(0xFF080D09),
@@ -400,7 +395,11 @@ class _DashBoardState extends State<Students> {
                 ),
                 child: Row(
                   children: <Widget>[
-                    const Icon(Icons.groups_2_outlined, color: Colors.green, size: 30),
+                    const Icon(
+                      Icons.groups_2_outlined,
+                      color: Colors.green,
+                      size: 30,
+                    ),
                     const SizedBox(width: 13),
                     const Expanded(
                       child: Text(
@@ -461,7 +460,7 @@ class _DashBoardState extends State<Students> {
                   : ListView.separated(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       itemCount: highScorers.length,
-                      separatorBuilder: (_, __) =>
+                      separatorBuilder: (_, _) =>
                           const Divider(color: Colors.white10, height: 1),
                       itemBuilder: (context, index) {
                         final student = highScorers[index];
@@ -553,9 +552,7 @@ class _DashBoardState extends State<Students> {
                   tooltip: 'Account',
                   onPressed: () {
                     Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => AccountScreen(),
-                      ),
+                      MaterialPageRoute(builder: (context) => AccountScreen()),
                     );
                   },
                   icon: const Icon(
@@ -619,8 +616,10 @@ class _DashBoardState extends State<Students> {
 
                   return TabBarView(
                     children: _departments
-                        .map((department) =>
-                            _buildDepartmentTab(students, department))
+                        .map(
+                          (department) =>
+                              _buildDepartmentTab(students, department),
+                        )
                         .toList(),
                   );
                 },
@@ -632,9 +631,7 @@ class _DashBoardState extends State<Students> {
               elevation: 5,
               onPressed: () {
                 Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => AddStudentScreen(),
-                  ),
+                  MaterialPageRoute(builder: (context) => AddStudentScreen()),
                 );
               },
               icon: const Icon(Icons.add),
