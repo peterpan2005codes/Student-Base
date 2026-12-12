@@ -5,80 +5,28 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#005D00">
+    android:background="#101A30">
 
-    <!-- Center application content -->
-    <LinearLayout
-        android:id="@+id/centerContent"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+    <!-- Center Logo -->
+    <ImageView
+        android:id="@+id/splashLogo"
+        android:layout_width="150dp"
+        android:layout_height="150dp"
         android:layout_gravity="center"
-        android:gravity="center"
-        android:orientation="vertical">
+        android:src="@drawable/app_logo"
+        android:scaleType="fitCenter"
+        android:contentDescription="App Logo" />
 
-        <!-- Actual application logo -->
-        <ImageView
-            android:id="@+id/splashLogo"
-            android:layout_width="112dp"
-            android:layout_height="112dp"
-            android:src="@drawable/app_logo"
-            android:contentDescription="Application Logo"
-            android:scaleType="fitCenter" />
-
-        <!-- Application name -->
-        <TextView
-            android:id="@+id/appName"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Your App Name"
-            android:textColor="#FFFFFF"
-            android:textSize="25sp"
-            android:textStyle="bold"
-            android:fontFamily="sans"
-            android:letterSpacing="0.025" />
-
-        <!-- Application tagline -->
-        <TextView
-            android:id="@+id/appTagline"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="9dp"
-            android:text="Your application tagline"
-            android:textColor="#D9EAD9"
-            android:textSize="14sp"
-            android:fontFamily="sans" />
-
-    </LinearLayout>
-
-    <!-- Bottom Lottie animation -->
-    <LinearLayout
-        android:id="@+id/loadingContainer"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
+    <!-- Bottom Lottie Animation -->
+    <com.airbnb.lottie.LottieAnimationView
+        android:id="@+id/loadingAnimation"
+        android:layout_width="180dp"
+        android:layout_height="100dp"
+        android:layout_gravity="bottom|center_horizontal"
         android:layout_marginBottom="35dp"
-        android:gravity="center"
-        android:orientation="vertical">
-
-        <com.airbnb.lottie.LottieAnimationView
-            android:id="@+id/lottieAnimation"
-            android:layout_width="140dp"
-            android:layout_height="90dp"
-            app:lottie_rawRes="@raw/lottie_animation"
-            app:lottie_autoPlay="true"
-            app:lottie_loop="true"
-            app:lottie_renderMode="software" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Loading..."
-            android:textColor="#D9EAD9"
-            android:textSize="12sp"
-            android:letterSpacing="0.08" />
-
-    </LinearLayout>
+        app:lottie_fileName="lottie_loading_bar.json"
+        app:lottie_autoPlay="true"
+        app:lottie_loop="true"
+        app:lottie_renderMode="hardware" />
 
 </FrameLayout>

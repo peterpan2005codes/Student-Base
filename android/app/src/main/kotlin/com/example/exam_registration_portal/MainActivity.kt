@@ -1,4 +1,4 @@
-package com.example.student_base
+package com.example.exam_registration_portal
 
 import io.flutter.embedding.android.FlutterActivity
 
