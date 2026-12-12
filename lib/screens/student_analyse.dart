@@ -76,8 +76,10 @@ class StudentAnalyseScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: const Color(0xFF050505),
+      extendBody: true,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.black,
+        backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
         elevation: 0,
         title: const Text(
@@ -87,126 +89,125 @@ class StudentAnalyseScreen extends StatelessWidget {
       ),
       body: Container(
         decoration: const BoxDecoration(gradient: appGradient),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // STUDENT HEADER
-                _studentHeader(),
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 56),
+              // STUDENT HEADER
+              _studentHeader(),
 
-                const SizedBox(height: 22),
+              const SizedBox(height: 22),
 
-                // OVERALL PERFORMANCE
-                _sectionTitle('Overall Performance'),
+              // OVERALL PERFORMANCE
+              _sectionTitle('Overall Performance'),
 
-                const SizedBox(height: 14),
+              const SizedBox(height: 14),
 
-                _overallCard(average, totalMarks, grade, gradeColor),
+              _overallCard(average, totalMarks, grade, gradeColor),
 
-                const SizedBox(height: 25),
+              const SizedBox(height: 25),
 
-                // STATISTICS
-                _sectionTitle('Academic Statistics'),
+              // STATISTICS
+              _sectionTitle('Academic Statistics'),
 
-                const SizedBox(height: 14),
+              const SizedBox(height: 14),
 
-                Row(
-                  children: [
-                    Expanded(
-                      child: _statCard(
-                        'Total Marks',
-                        '$totalMarks / 500',
-                        Icons.assessment_outlined,
-                        Colors.greenAccent,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _statCard(
-                        'Average',
-                        '${average.toStringAsFixed(1)}%',
-                        Icons.trending_up,
-                        Colors.lightBlueAccent,
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 12),
-
-                Row(
-                  children: [
-                    Expanded(
-                      child: _statCard(
-                        'Subjects Passed',
-                        '$passedSubjects / 5',
-                        Icons.check_circle_outline,
-                        Colors.greenAccent,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _statCard(
-                        'Performance',
-                        grade,
-                        Icons.workspace_premium_outlined,
-                        gradeColor,
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 25),
-
-                // SUBJECT PERFORMANCE
-                _sectionTitle('Subject-wise Performance'),
-
-                const SizedBox(height: 14),
-
-                ...subjects.map((subject) {
-                  final mark = getMark(subject);
-                  final color = getGradeColor(mark.toDouble());
-
-                  return _subjectCard(subject, mark, color);
-                }),
-
-                const SizedBox(height: 25),
-
-                // BAR GRAPH
-                _sectionTitle('Marks Comparison'),
-
-                const SizedBox(height: 14),
-
-                _barChart(),
-
-                const SizedBox(height: 25),
-
-                // ACADEMIC PROGRESS
-                _sectionTitle('Academic Progress'),
-
-                const SizedBox(height: 14),
-
-                _progressCard(average, grade, gradeColor, passedSubjects),
-
-                const SizedBox(height: 25),
-
-                Center(
-                  child: Text(
-                    'Student Academic Analytics',
-                    style: TextStyle(
-                      color: Colors.green.shade400,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
+              Row(
+                children: [
+                  Expanded(
+                    child: _statCard(
+                      'Total Marks',
+                      '$totalMarks / 500',
+                      Icons.assessment_outlined,
+                      Colors.greenAccent,
                     ),
                   ),
-                ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _statCard(
+                      'Average',
+                      '${average.toStringAsFixed(1)}%',
+                      Icons.trending_up,
+                      Colors.lightBlueAccent,
+                    ),
+                  ),
+                ],
+              ),
 
-                const SizedBox(height: 20),
-              ],
-            ),
+              const SizedBox(height: 12),
+
+              Row(
+                children: [
+                  Expanded(
+                    child: _statCard(
+                      'Subjects Passed',
+                      '$passedSubjects / 5',
+                      Icons.check_circle_outline,
+                      Colors.greenAccent,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _statCard(
+                      'Performance',
+                      grade,
+                      Icons.workspace_premium_outlined,
+                      gradeColor,
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 25),
+
+              // SUBJECT PERFORMANCE
+              _sectionTitle('Subject-wise Performance'),
+
+              const SizedBox(height: 14),
+
+              ...subjects.map((subject) {
+                final mark = getMark(subject);
+                final color = getGradeColor(mark.toDouble());
+
+                return _subjectCard(subject, mark, color);
+              }),
+
+              const SizedBox(height: 25),
+
+              // BAR GRAPH
+              _sectionTitle('Marks Comparison'),
+
+              const SizedBox(height: 14),
+
+              _barChart(),
+
+              const SizedBox(height: 25),
+
+              // ACADEMIC PROGRESS
+              _sectionTitle('Academic Progress'),
+
+              const SizedBox(height: 14),
+
+              _progressCard(average, grade, gradeColor, passedSubjects),
+
+              const SizedBox(height: 25),
+
+              Center(
+                child: Text(
+                  'Student Academic Analytics',
+                  style: TextStyle(
+                    color: Colors.green.shade400,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+            ],
           ),
         ),
       ),
