@@ -26,11 +26,11 @@
     <style name="SplashTheme"
         parent="@android:style/Theme.Material.Light.NoActionBar">
 
-        <item name="android:windowBackground">#101A30</item>
+        <item name="android:windowBackground">#00660A</item>
 
-        <item name="android:statusBarColor">#101A30</item>
+        <item name="android:statusBarColor">#00660A</item>
 
-        <item name="android:navigationBarColor">#101A30</item>
+        <item name="android:navigationBarColor">#00660A</item>
 
         <item name="android:windowActionModeOverlay">true</item>
 
