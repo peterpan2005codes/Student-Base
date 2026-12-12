@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -64,8 +65,8 @@ class _DashBoardState extends State<Students> {
     if (rawMarks is! Map || rawMarks.isEmpty) return 0;
 
     final marks = rawMarks.values
-        .where((value) => value is num)
-        .map((value) => (value as num).toDouble())
+        .whereType<num>()
+        .map((value) => (value).toDouble())
         .toList();
 
     if (marks.isEmpty) return 0;
@@ -460,7 +461,7 @@ class _DashBoardState extends State<Students> {
                   : ListView.separated(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       itemCount: highScorers.length,
-                      separatorBuilder: (_, __) =>
+                      separatorBuilder: (_, _) =>
                           const Divider(color: Colors.white10, height: 1),
                       itemBuilder: (context, index) {
                         final student = highScorers[index];
