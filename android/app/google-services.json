@@ -1,40 +1,21 @@
 {
   "project_info": {
-    "project_number": "863233306069",
-    "project_id": "project-exam-registration-app",
-    "storage_bucket": "project-exam-registration-app.firebasestorage.app"
+    "project_number": "344384850981",
+    "project_id": "project-student-base",
+    "storage_bucket": "project-student-base.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:863233306069:android:39c3269a5fb2494e20615c",
+        "mobilesdk_app_id": "1:344384850981:android:bcb5a2b8378acfb8e603cc",
         "android_client_info": {
-          "package_name": "com.example.exam_registration_portal"
+          "package_name": "com.example.student_base"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAQoLfNxsNtxNL7ClenL2hU9zHm5vpCblE"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:863233306069:android:ac598a91a6cc7c6820615c",
-        "android_client_info": {
-          "package_name": "com.example.exaregport"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyAQoLfNxsNtxNL7ClenL2hU9zHm5vpCblE"
+          "current_key": "AIzaSyDfRS-L0-1zczsRX8feriDYluokdrbfRVo"
         }
       ],
       "services": {
