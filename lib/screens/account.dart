@@ -384,7 +384,7 @@ class _AccountScreenState extends State<AccountScreen> {
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 30),
           children: <Widget>[
-            const SizedBox(height: 56),
+            const SizedBox(height: 100),
             // Account header
             Container(
               padding: const EdgeInsets.all(22),
@@ -394,7 +394,10 @@ class _AccountScreenState extends State<AccountScreen> {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(24),
+                  topRight: Radius.circular(24),
+                ),
                 border: Border.all(color: Colors.green.withAlpha(110)),
                 boxShadow: [
                   BoxShadow(
@@ -513,8 +516,11 @@ class _AccountScreenState extends State<AccountScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: const Color(0xFF16261A),
-                borderRadius: BorderRadius.circular(20),
+                gradient: appGradient,
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(24),
+                  bottomRight: Radius.circular(24),
+                ),
                 border: Border.all(color: Colors.green.withAlpha(130)),
               ),
               child: Column(
@@ -542,7 +548,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   const Padding(
                     padding: EdgeInsets.only(left: 32),
                     child: Text(
-                      'Manage your account session and settings.',
+                      'Manage your account session.',
                       style: TextStyle(color: Colors.white60, fontSize: 12),
                     ),
                   ),
@@ -636,11 +642,9 @@ class _AccountScreenState extends State<AccountScreen> {
 
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.symmetric(horizontal: 12.0),
       padding: const EdgeInsets.all(18.0),
       decoration: BoxDecoration(
-        color: const Color(0xFF16261A),
-        borderRadius: BorderRadius.circular(20.0),
+        gradient: appGradient,
         border: Border.all(color: Colors.green.withAlpha(130)),
       ),
       child: Column(
@@ -648,7 +652,7 @@ class _AccountScreenState extends State<AccountScreen> {
         children: [
           const Row(
             children: [
-              Icon(Icons.person_outline, color: Colors.green, size: 22),
+              Icon(Icons.person_outline, color: Colors.greenAccent, size: 22),
               SizedBox(width: 10),
               Text(
                 'Personal Information',

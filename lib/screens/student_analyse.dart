@@ -95,7 +95,7 @@ class StudentAnalyseScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 56),
+              const SizedBox(height: 100),
               // STUDENT HEADER
               _studentHeader(),
 
