@@ -517,7 +517,7 @@ class _DashBoardState extends State<Students> {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: _departments.length,
+      length: _departments.length + 1,
       child: StreamBuilder<QuerySnapshot>(
         stream: _storageService.getStudents(),
         builder: (context, snapshot) {
@@ -579,9 +579,10 @@ class _DashBoardState extends State<Students> {
                   fontWeight: FontWeight.bold,
                   fontSize: 13,
                 ),
-                tabs: _departments
-                    .map((department) => Tab(text: department))
-                    .toList(),
+                tabs: [
+                  const Tab(text: 'All Students'),
+                  ..._departments.map((department) => Tab(text: department)),
+                ],
               ),
             ),
             drawer: _buildDrawer(students),
@@ -615,12 +616,33 @@ class _DashBoardState extends State<Students> {
                   }
 
                   return TabBarView(
-                    children: _departments
-                        .map(
-                          (department) =>
-                              _buildDepartmentTab(students, department),
-                        )
-                        .toList(),
+                    children: [
+                      // All Students Tab
+                      students.isEmpty
+                          ? const Center(
+                              child: Text(
+                                'No students added yet',
+                                style: TextStyle(color: Colors.white70),
+                              ),
+                            )
+                          : ListView.builder(
+                              physics: const BouncingScrollPhysics(),
+                              padding: const EdgeInsets.fromLTRB(8, 12, 8, 100),
+                              itemCount: students.length,
+                              itemBuilder: (context, index) {
+                                return _buildStudentCard(
+                                  students[index],
+                                  index,
+                                );
+                              },
+                            ),
+
+                      // Individual Department Tabs
+                      ..._departments.map(
+                        (department) =>
+                            _buildDepartmentTab(students, department),
+                      ),
+                    ],
                   );
                 },
               ),
