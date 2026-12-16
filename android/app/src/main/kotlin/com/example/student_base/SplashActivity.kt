@@ -18,8 +18,8 @@ class SplashActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        window.statusBarColor = android.graphics.Color.rgb(16, 26, 48)
-        window.navigationBarColor = android.graphics.Color.rgb(16, 26, 48)
+        window.statusBarColor = android.graphics.Color.rgb(0, 70, 2)
+        window.navigationBarColor = android.graphics.Color.rgb(0, 70, 2)
 
         setContentView(R.layout.activity_splash)
 
