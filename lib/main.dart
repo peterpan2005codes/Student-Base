@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:lottie/lottie.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:student_base/firebase_options.dart';
 import 'screens/auth.dart';
@@ -71,19 +72,21 @@ class _HomeState extends State<Home> {
             body: Container(
               width: double.infinity,
               decoration: const BoxDecoration(gradient: appGradient),
-              child: const Column(
+              child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.wifi_off_outlined,
-                    color: Colors.green,
-                    size: 90.0,
+                  Lottie.asset(
+                    'assets/lottiefile/wifi_error_loading_green.json',
+                    width: 35,
+                    height: 35,
                   ),
                   SizedBox(height: 15.0),
                   Text(
                     'No internet connection',
                     style: TextStyle(color: Colors.green),
                   ),
+                  Expanded(child: SizedBox()),
+                  Text("student-base", style: TextStyle(fontSize: 20)),
                 ],
               ),
             ),
