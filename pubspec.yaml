@@ -27,7 +27,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
-    - assets/lottiefile
+    - assets/lottiefile/
 
 # Launcher Icon Configuration
 flutter_launcher_icons:
