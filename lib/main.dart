@@ -75,10 +75,11 @@ class _HomeState extends State<Home> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
+                  Expanded(child: SizedBox()),
                   Lottie.asset(
                     'assets/lottiefile/wifi_error_loading_green.json',
-                    width: 35,
-                    height: 35,
+                    width: 150,
+                    height: 150,
                   ),
                   SizedBox(height: 15.0),
                   Text(
@@ -86,7 +87,11 @@ class _HomeState extends State<Home> {
                     style: TextStyle(color: Colors.green),
                   ),
                   Expanded(child: SizedBox()),
-                  Text("student-base", style: TextStyle(fontSize: 20)),
+                  Text(
+                    "student-base",
+                    style: TextStyle(fontSize: 15, color: Colors.white38),
+                  ),
+                  SizedBox(height: 20),
                 ],
               ),
             ),
