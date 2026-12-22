@@ -314,10 +314,10 @@ class _DashBoardState extends State<Students> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(
-                Icons.school_outlined,
-                size: 58,
-                color: Colors.green.withAlpha(150),
+              Image.asset(
+                'assets/images/empty_student_placeholder.png',
+                height: 200,
+                width: 200,
               ),
               const SizedBox(height: 14),
               const Text(
@@ -619,10 +619,19 @@ class _DashBoardState extends State<Students> {
                     children: [
                       // All Students Tab
                       students.isEmpty
-                          ? const Center(
-                              child: Text(
-                                'No students added yet',
-                                style: TextStyle(color: Colors.white70),
+                          ? Center(
+                              child: Row(
+                                children: [
+                                  Image.asset(
+                                    'assets/images/empty_student_placeholder.png',
+                                    height: 200,
+                                    width: 200,
+                                  ),
+                                  Text(
+                                    'No students added yet',
+                                    style: TextStyle(color: Colors.white70),
+                                  ),
+                                ],
                               ),
                             )
                           : ListView.builder(
